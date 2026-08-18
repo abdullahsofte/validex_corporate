@@ -1,0 +1,42 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+
+class ProductRating extends Model
+{
+    use HasFactory, SoftDeletes;
+
+    protected $connection = 'mysql';
+
+    protected $fillable = [
+        'product_id',
+        'rating',
+        'review'
+    ];
+
+    protected static function boot()
+    {
+        parent::boot();
+
+
+        static::creating(function ($model) {
+            $model->created_at = now();
+        });
+
+
+        static::updating(function ($model) {
+            $model->updated_at = now();
+        });
+    }
+
+ 
+    public function product()
+    {
+        return $this->belongsTo(Product::class);
+    }
+
+}

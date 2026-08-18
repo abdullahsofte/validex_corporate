@@ -1,0 +1,1215 @@
+/* ==========================================================================
+   VALIDEX — shared site stylesheet
+   --------------------------------------------------------------------------
+   1. Design tokens
+   2. Base / responsive guards
+   3. Shared site header (.site-header)
+   4. Shared site footer (.site-footer)
+   5. Global responsive overrides for Tailwind utilities
+   6. Page-scoped styles (moved out of each page's inline <style> block)
+   7. Late overrides
+
+   The header and footer are written in plain CSS on purpose: every page ships
+   a DIFFERENT tailwind.config (`background` is #f7f9fb on the home page and
+   #121414 on the blog), so token-based classes cannot be shared. These
+   components own their colours and therefore look identical everywhere.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------
+   1. Design tokens
+   --------------------------------------------------------------- */
+:root {
+    --v-ink: #191c1e;
+    --v-ink-soft: #22262a;
+    --v-ink-line: rgba(255, 255, 255, 0.12);
+    --v-accent: #ffd700;
+    --v-accent-dim: #e9c400;
+    --v-text: #ffffff;
+    --v-text-muted: #b6babd;
+    --v-text-faint: rgba(255, 255, 255, 0.55);
+
+    --v-max: 1440px;
+    --v-pad: 16px;
+    --v-pad-lg: 64px;
+
+    --v-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --v-font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+}
+
+/* ---------------------------------------------------------------
+   2. Base / responsive guards
+   --------------------------------------------------------------- */
+html {
+    /* sticky header offset for in-page anchor links */
+    scroll-padding-top: 96px;
+}
+
+html,
+body {
+    max-width: 100%;
+}
+
+/* Kill sideways scroll WITHOUT breaking the sticky header.
+   `overflow-x: hidden` on <body> turns it into a scroll container, which
+   stops `position: sticky` working in most browsers — and five of these
+   pages already carry Tailwind's .overflow-x-hidden on <body>. `clip`
+   trims the overflow without creating a scroll container, so sticky
+   survives. The @supports block is the fallback for older engines. */
+html { overflow-x: hidden; }
+
+body,
+body.overflow-x-hidden {
+    overflow-x: clip;
+}
+
+@supports not (overflow: clip) {
+    body,
+    body.overflow-x-hidden { overflow-x: hidden; }
+}
+
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+}
+
+/* Never let a long unbroken string (URLs, part numbers) blow out the layout. */
+h1, h2, h3, h4, h5, h6, p, li, td, th, a, span, label {
+    overflow-wrap: break-word;
+}
+
+/* Wide content should scroll inside itself, not push the page sideways. */
+table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+/* Tap targets on touch devices */
+@media (hover: none) and (pointer: coarse) {
+    a, button, [role="button"] {
+        -webkit-tap-highlight-color: rgba(255, 215, 0, 0.15);
+    }
+}
+
+/* ---------------------------------------------------------------
+   3. Shared site header
+   --------------------------------------------------------------- */
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    width: 100%;
+    background: var(--v-ink);
+    border-bottom: 1px solid var(--v-ink-line);
+    font-family: var(--v-font);
+    color: var(--v-text);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+}
+
+.site-header *,
+.site-footer * {
+    box-sizing: border-box;
+}
+
+/* --- utility strip ---------------------------------------------------- */
+.site-topbar {
+    background: #101315;
+    border-bottom: 1px solid var(--v-ink-line);
+}
+
+.site-topbar__inner {
+    max-width: var(--v-max);
+    margin: 0 auto;
+    padding: 6px var(--v-pad);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    font-family: var(--v-font-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--v-text-muted);
+}
+
+.site-topbar__contact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 20px;
+}
+
+.site-topbar__contact a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--v-text-muted);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.site-topbar__contact a:hover {
+    color: var(--v-accent);
+}
+
+.site-topbar__contact .material-symbols-outlined {
+    font-size: 14px;
+    color: var(--v-accent);
+}
+
+.site-topbar__news {
+    display: none;
+    align-items: center;
+    gap: 12px;
+    overflow: hidden;
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.site-topbar__news-label {
+    color: var(--v-accent);
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.site-ticker {
+    display: flex;
+    white-space: nowrap;
+    min-width: 0;
+    animation: site-ticker-scroll 40s linear infinite;
+}
+
+.site-ticker span {
+    padding-right: 24px;
+}
+
+@keyframes site-ticker-scroll {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+@media (min-width: 900px) {
+    .site-topbar__news { display: flex; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .site-ticker { animation: none; }
+}
+
+/* --- main bar --------------------------------------------------------- */
+.site-bar {
+    max-width: var(--v-max);
+    margin: 0 auto;
+    padding: 0 var(--v-pad);
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.site-logo {
+    font-family: var(--v-font);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--v-accent);
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.site-logo:hover {
+    color: var(--v-text);
+}
+
+.site-nav {
+    display: none;
+    align-items: center;
+    gap: 28px;
+    margin-left: 24px;
+    flex: 1 1 auto;
+}
+
+.site-nav a {
+    position: relative;
+    font-family: var(--v-font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--v-text-muted);
+    text-decoration: none;
+    padding: 6px 0;
+    white-space: nowrap;
+    transition: color 0.2s ease;
+}
+
+.site-nav a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--v-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s ease;
+}
+
+.site-nav a:hover {
+    color: var(--v-text);
+}
+
+.site-nav a:hover::after,
+.site-nav a.is-active::after {
+    transform: scaleX(1);
+}
+
+.site-nav a.is-active {
+    color: var(--v-accent);
+}
+
+.site-bar__actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.site-cta {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: var(--v-accent);
+    color: var(--v-ink);
+    font-family: var(--v-font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 11px 22px;
+    border: none;
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55);
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.site-cta:hover {
+    background: var(--v-text);
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.55);
+}
+
+.site-burger {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid rgba(255, 215, 0, 0.4);
+    color: var(--v-accent);
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.site-burger:hover {
+    background: var(--v-accent);
+    color: var(--v-ink);
+}
+
+@media (min-width: 1024px) {
+    .site-bar { height: 76px; }
+    .site-nav { display: flex; }
+    .site-cta { display: inline-flex; }
+    .site-burger { display: none; }
+}
+
+@media (min-width: 768px) {
+    .site-topbar__inner { padding-left: 32px; padding-right: 32px; }
+    .site-bar { padding-left: 32px; padding-right: 32px; }
+}
+
+@media (min-width: 1280px) {
+    .site-topbar__inner { padding-left: var(--v-pad-lg); padding-right: var(--v-pad-lg); }
+    .site-bar { padding-left: var(--v-pad-lg); padding-right: var(--v-pad-lg); }
+}
+
+/* --- mobile drawer ---------------------------------------------------- */
+.site-drawer {
+    max-height: 0;
+    overflow: hidden;
+    background: var(--v-ink);
+    border-top: 1px solid transparent;
+    transition: max-height 0.35s ease;
+}
+
+.site-drawer.is-open {
+    max-height: 640px;
+    border-top-color: var(--v-ink-line);
+}
+
+.site-drawer__nav {
+    display: flex;
+    flex-direction: column;
+    padding: 12px var(--v-pad) 24px;
+}
+
+.site-drawer__nav a {
+    font-family: var(--v-font-mono);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--v-text-muted);
+    text-decoration: none;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--v-ink-line);
+    transition: color 0.2s ease;
+}
+
+.site-drawer__nav a:hover,
+.site-drawer__nav a.is-active {
+    color: var(--v-accent);
+}
+
+.site-drawer .site-cta {
+    display: inline-flex;
+    width: 100%;
+    margin-top: 20px;
+    padding: 14px 22px;
+}
+
+@media (min-width: 1024px) {
+    .site-drawer { display: none; }
+}
+
+/* ---------------------------------------------------------------
+   4. Shared site footer
+   --------------------------------------------------------------- */
+.site-footer {
+    background: var(--v-ink);
+    color: var(--v-text-muted);
+    font-family: var(--v-font);
+    font-size: 15px;
+    line-height: 1.6;
+    border-top: 1px solid var(--v-ink-line);
+    margin-top: auto;
+}
+
+.site-footer a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.site-footer__inner {
+    max-width: var(--v-max);
+    margin: 0 auto;
+    padding: 48px var(--v-pad);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 40px;
+}
+
+.site-footer__brand-name {
+    display: inline-block;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--v-accent);
+    margin-bottom: 16px;
+}
+
+.site-footer__brand p {
+    margin: 0 0 24px;
+    color: var(--v-text-muted);
+    max-width: 42ch;
+}
+
+.site-social {
+    display: flex;
+    gap: 12px;
+}
+
+.site-social a {
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--v-ink-line);
+    color: var(--v-text-muted);
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.site-social a:hover {
+    background: var(--v-accent);
+    color: var(--v-ink);
+}
+
+.site-social svg {
+    width: 18px;
+    height: 18px;
+}
+
+.site-footer__col h4 {
+    font-family: var(--v-font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--v-text);
+    margin: 0 0 20px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 215, 0, 0.3);
+    display: inline-block;
+}
+
+.site-footer__col ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.site-footer__col li a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.2s ease;
+}
+
+.site-footer__col li a:hover {
+    color: var(--v-accent);
+}
+
+.site-footer__col .material-symbols-outlined {
+    font-size: 18px;
+    color: var(--v-accent);
+}
+
+.site-newsletter {
+    display: flex;
+    max-width: 420px;
+}
+
+.site-newsletter input {
+    flex: 1 1 auto;
+    min-width: 0;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: var(--v-text);
+    padding: 14px 16px;
+    font-family: var(--v-font);
+    font-size: 14px;
+    outline: none;
+    border-radius: 0;
+    transition: border-color 0.2s ease;
+}
+
+.site-newsletter input::placeholder {
+    color: var(--v-text-faint);
+}
+
+.site-newsletter input:focus {
+    border-color: var(--v-accent);
+    box-shadow: none;
+}
+
+.site-newsletter button {
+    flex-shrink: 0;
+    background: var(--v-accent);
+    color: var(--v-ink);
+    border: none;
+    padding: 0 20px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease;
+}
+
+.site-newsletter button:hover {
+    background: var(--v-text);
+}
+
+.site-footer__note {
+    margin: 16px 0 0;
+    font-size: 12px;
+    color: var(--v-text-faint);
+}
+
+.site-footer__bottom {
+    max-width: var(--v-max);
+    margin: 0 auto;
+    padding: 24px var(--v-pad) 32px;
+    border-top: 1px solid var(--v-ink-line);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--v-text-faint);
+    text-align: center;
+}
+
+.site-footer__bottom nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 24px;
+}
+
+.site-footer__bottom a:hover {
+    color: var(--v-accent);
+}
+
+@media (min-width: 640px) {
+    .site-footer__inner { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 768px) {
+    .site-footer__inner { padding-left: 32px; padding-right: 32px; }
+    .site-footer__bottom {
+        padding-left: 32px;
+        padding-right: 32px;
+        flex-direction: row;
+        justify-content: space-between;
+        text-align: left;
+    }
+}
+
+@media (min-width: 1024px) {
+    .site-footer__inner {
+        grid-template-columns: 1.6fr 1fr 1fr 1.4fr;
+        padding-top: 72px;
+        padding-bottom: 72px;
+        gap: 48px;
+    }
+}
+
+@media (min-width: 1280px) {
+    .site-footer__inner { padding-left: var(--v-pad-lg); padding-right: var(--v-pad-lg); }
+    .site-footer__bottom { padding-left: var(--v-pad-lg); padding-right: var(--v-pad-lg); }
+}
+
+/* ---------------------------------------------------------------
+   5. Global responsive overrides
+   --------------------------------------------------------------------------
+   Several pages were authored desktop-only and use `px-margin-desktop`
+   (48–64px) or `text-display-lg` (48–64px) with no mobile variant. These
+   rules pull those values back on small screens. !important is required
+   because they compete with Tailwind utilities of equal specificity.
+   --------------------------------------------------------------- */
+@media (max-width: 767px) {
+    .px-margin-desktop,
+    .p-margin-desktop {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+    }
+
+    .py-margin-desktop,
+    .p-margin-desktop {
+        padding-top: 40px !important;
+        padding-bottom: 40px !important;
+    }
+
+    .m-margin-desktop { margin: 16px !important; }
+    .mx-margin-desktop { margin-left: 16px !important; margin-right: 16px !important; }
+    .gap-margin-desktop { gap: 24px !important; }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+    .px-margin-desktop,
+    .p-margin-desktop {
+        padding-left: 32px !important;
+        padding-right: 32px !important;
+    }
+}
+
+/* Oversized display type on phones */
+@media (max-width: 639px) {
+    .text-display-lg {
+        font-size: clamp(30px, 8.5vw, 44px) !important;
+        line-height: 1.1 !important;
+    }
+
+    .text-headline-lg,
+    .text-headline-xl {
+        font-size: clamp(24px, 7vw, 34px) !important;
+        line-height: 1.15 !important;
+    }
+
+    .text-headline-md {
+        font-size: clamp(20px, 5.5vw, 26px) !important;
+        line-height: 1.25 !important;
+    }
+
+    .text-body-lg { font-size: 16px !important; }
+
+    /* Font-family utilities that also carry a size in these configs */
+    .font-display-lg { font-size: clamp(30px, 8.5vw, 44px); line-height: 1.1; }
+    .font-headline-lg { font-size: clamp(24px, 7vw, 34px); line-height: 1.15; }
+}
+
+/* Sections that hard-code a tall min-height should relax on short screens */
+@media (max-width: 767px) {
+    .min-h-\[716px\] { min-height: 560px !important; }
+    .min-h-\[900px\] { min-height: 0 !important; }
+    .min-h-\[1024px\] { min-height: 0 !important; }
+    .min-h-\[600px\] { min-height: 480px !important; }
+}
+
+/* Sticky in-page sidebars need to clear the sticky header */
+.sticky.top-0:not(.site-header),
+.sticky.top-gutter,
+.sticky.top-24 {
+    top: 96px;
+}
+
+/* ---------------------------------------------------------------
+   6. Page-scoped styles
+   --------------------------------------------------------------------------
+   Each block below was lifted out of the matching page's inline <style>
+   element and scoped with the page's body class so that rules with the same
+   name (.hard-shadow, .industrial-card, .material-symbols-outlined …) can
+   coexist in one file.
+   --------------------------------------------------------------- */
+
+/* Shared by every page ------------------------------------------------- */
+.material-symbols-outlined {
+    font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+
+/* --- index.html (page-home) ------------------------------------------- */
+.page-home .hard-shadow {
+    box-shadow: 4px 4px 0px 0px #191c1e;
+}
+
+.page-home .hover-lift:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0px 0px #191c1e;
+}
+
+.page-home .no-scrollbar::-webkit-scrollbar { display: none; }
+.page-home .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.page-home .timeline-line {
+    background: repeating-linear-gradient(to bottom, #ffd700 0, #ffd700 10px, transparent 10px, transparent 20px);
+}
+
+.page-home .hero-mask {
+    clip-path: polygon(0 0, 100% 0, 100% 85%, 0% 100%);
+}
+
+.page-home .floating {
+    animation: v-floating 6s ease-in-out infinite;
+}
+
+@keyframes v-floating {
+    0%   { transform: translateY(0px); }
+    50%  { transform: translateY(-20px); }
+    100% { transform: translateY(0px); }
+}
+
+/* --- products.html (page-products) ------------------------------------ */
+body.page-products {
+    background-color: transparent;
+    color: #f9f9f9;
+    font-family: "Hanken Grotesk", sans-serif;
+}
+
+.page-products .technical-grid {
+    background-image:
+        linear-gradient(rgba(245, 191, 0, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(245, 191, 0, 0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+}
+
+.page-products .hard-shadow {
+    box-shadow: 4px 4px 0px rgba(245, 191, 0, 0.1);
+}
+
+.page-products .industrial-card:hover {
+    box-shadow: 8px 8px 0px rgba(245, 191, 0, 0.15);
+    transform: translate(-2px, -2px);
+}
+
+/* --- product-detail.html (page-product-detail) ------------------------ */
+.page-product-detail .material-symbols-outlined { vertical-align: middle; }
+
+.page-product-detail .technical-grid-pattern {
+    background-image: radial-gradient(circle, #817660 1px, transparent 1px);
+    background-size: 32px 32px;
+    opacity: 0.05;
+}
+
+.page-product-detail .hard-shadow {
+    box-shadow: 4px 4px 0px rgba(245, 191, 0, 0.1);
+}
+
+.page-product-detail .border-accent { border-top: 4px solid #765b00; }
+
+.page-product-detail .text-vertical {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+}
+
+.page-product-detail .tab-btn {
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.page-product-detail .tab-btn.active {
+    color: #f5bf00;
+    background-color: #2f3131;
+    border-bottom-color: #f5bf00;
+}
+
+.page-product-detail .tab-btn.active::after {
+    content: "";
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background-color: #f5bf00;
+}
+
+.page-product-detail .tab-content {
+    display: none;
+    animation: v-fade-in 0.4s ease-in-out;
+}
+
+.page-product-detail .tab-content.active { display: block; }
+
+@keyframes v-fade-in {
+    from { opacity: 0; transform: translateY(5px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* --- brands.html + category.html (BLUCHEM design) --------------------- */
+.page-brands .material-symbols-outlined,
+.page-category .material-symbols-outlined {
+    font-variation-settings: "FILL" 1;
+}
+
+.page-brands .btn-primary,
+.page-category .btn-primary {
+    background-color: #ffd700;
+    color: #0f0f0f;
+    transition: all 0.2s ease-in-out;
+    font-weight: 600;
+}
+
+.page-brands .btn-primary:hover,
+.page-category .btn-primary:hover {
+    background-color: #ffe16d;
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+}
+
+.page-brands .glow-border,
+.page-category .glow-border {
+    border: 1px solid #2d2d2d;
+    transition: border-color 0.3s ease;
+}
+
+.page-brands .glow-border:hover,
+.page-category .glow-border:hover { border-color: #ffd700; }
+
+.page-brands .carousel-container,
+.page-category .carousel-container {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+}
+
+.page-brands .carousel-container::-webkit-scrollbar,
+.page-category .carousel-container::-webkit-scrollbar { display: none; }
+
+.page-brands .carousel-item,
+.page-category .carousel-item { scroll-snap-align: start; }
+
+.page-category .cinematic-overlay {
+    background: linear-gradient(to right, rgba(19, 19, 19, 1) 0%, rgba(19, 19, 19, 0.4) 50%, rgba(19, 19, 19, 0) 100%);
+}
+
+.page-category .product-card {
+    transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid #2d2d2d;
+}
+
+.page-category .product-card:hover {
+    transform: scale(1.02);
+    border-color: #ffd700;
+    box-shadow: 0 10px 30px -10px rgba(255, 215, 0, 0.15);
+}
+
+.page-category .shimmer-btn {
+    position: relative;
+    overflow: hidden;
+    background: #25d366;
+    color: #fff;
+    transition: all 0.2s ease;
+}
+
+.page-category .shimmer-btn:hover {
+    background: #1ebe59;
+    box-shadow: 0 0 15px rgba(37, 211, 102, 0.4);
+}
+
+.page-category .shimmer-btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, transparent 0%, rgba(255, 255, 255, 0.2) 50%, transparent 100%);
+    background-size: 200% 100%;
+    animation: v-shimmer 3s infinite linear;
+    pointer-events: none;
+}
+
+@keyframes v-shimmer {
+    0%   { background-position: -200% center; }
+    100% { background-position: 200% center; }
+}
+
+/* --- solutions.html (page-solutions) ---------------------------------- */
+.page-solutions .hide-scrollbar::-webkit-scrollbar { display: none; }
+.page-solutions .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.page-solutions .animate-fade-in-up {
+    animation: v-fade-in-up 0.8s ease-out forwards;
+    opacity: 0;
+}
+
+.page-solutions .delay-100 { animation-delay: 100ms; }
+.page-solutions .delay-200 { animation-delay: 200ms; }
+.page-solutions .delay-300 { animation-delay: 300ms; }
+
+.page-solutions .tab-content { display: none; }
+.page-solutions .tab-content.active {
+    display: block;
+    animation: v-fade-in-up 0.5s ease-out;
+}
+
+.page-solutions .carousel-track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+}
+
+.page-solutions .carousel-item { scroll-snap-align: start; }
+
+@keyframes v-fade-in-up {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* --- industries.html (page-industries) -------------------------------- */
+body.page-industries {
+    background-color: #000000;
+    color: #e5e2e1;
+}
+
+.page-industries .industrial-border { border: 1px solid #333333; }
+
+.page-industries .industrial-card {
+    background-color: #121212;
+    border: 1px solid #333333;
+}
+
+.page-industries .industrial-card:hover {
+    background-color: #1e1e1e;
+    border-color: #fbc02d;
+    box-shadow: 0 0 8px rgba(251, 192, 45, 0.2);
+}
+
+.page-industries .industrial-button-primary {
+    background-color: #fbc02d;
+    color: #000000;
+    border-radius: 0;
+    transition: all 0.2s ease;
+}
+
+.page-industries .industrial-button-primary:active { border: 2px inset #000; }
+
+.page-industries .industrial-button-secondary {
+    background-color: transparent;
+    color: #e5e2e1;
+    border: 1px solid #333333;
+    border-radius: 0;
+    transition: all 0.2s ease;
+}
+
+.page-industries .industrial-button-secondary:hover {
+    border-color: #fbc02d;
+    color: #ffffff;
+}
+
+.page-industries .industrial-button-secondary:active { border: 2px inset #fbc02d; }
+
+.page-industries #hero-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.page-industries .hero-content {
+    position: relative;
+    z-index: 10;
+}
+
+.page-industries .hide-scrollbar::-webkit-scrollbar { display: none; }
+.page-industries .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* --- blog.html (page-blog) -------------------------------------------- */
+.page-blog .hazard-stripe-top {
+    background: repeating-linear-gradient(45deg, #ffe16d, #ffe16d 10px, #121414 10px, #121414 20px);
+    height: 4px;
+    width: 100%;
+}
+
+.page-blog .interactive-card:focus-within {
+    outline: 2px solid #ffe16d;
+    outline-offset: -2px;
+}
+
+.page-blog .interactive-card:hover {
+    background-color: #1a1a1a;
+    border-color: #999077;
+}
+
+/* --- contact.html (page-contact) -------------------------------------- */
+.page-contact .glass-panel {
+    background: rgba(18, 18, 18, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 200, 16, 0.15);
+}
+
+.page-contact .tech-border-left { border-left: 2px solid #ffc810; }
+
+.page-contact .shader-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.page-contact input:focus + label,
+.page-contact textarea:focus + label {
+    color: #ffc810;
+    font-family: "Geist", monospace;
+    font-size: 12px;
+}
+
+/* --- request_service.blade.php (page-request-service) ----------------- */
+.page-request-service .glass-panel {
+    background: rgba(18, 18, 18, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 200, 16, 0.15);
+}
+
+.page-request-service .shader-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.page-request-service input:focus + label,
+.page-request-service textarea:focus + label {
+    color: #ffc810;
+    font-family: "Geist", monospace;
+    font-size: 12px;
+}
+
+/* --- terms.html + disclaimer.html (KINETIC FORGE design) -------------- */
+body.page-terms {
+    background-image:
+        linear-gradient(rgba(18, 20, 20, 0.95), rgba(18, 20, 20, 0.95)),
+        repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(77, 71, 50, 0.05) 10px, rgba(77, 71, 50, 0.05) 20px);
+}
+
+.page-terms .hazard-stripe-top {
+    background: repeating-linear-gradient(-45deg, #ffe16d, #ffe16d 10px, #121414 10px, #121414 20px);
+    height: 4px;
+    width: 100%;
+}
+
+.page-terms .industrial-list-item::before {
+    content: "■";
+    color: #ffe16d;
+    margin-right: 12px;
+    font-size: 0.8em;
+    vertical-align: middle;
+}
+
+body.page-disclaimer { font-family: "Inter", sans-serif; }
+
+.page-disclaimer .mono { font-family: "JetBrains Mono", monospace; }
+
+.page-disclaimer .hazard-stripes {
+    background-image: repeating-linear-gradient(45deg, #ffd700, #ffd700 10px, #121414 10px, #121414 20px);
+}
+
+.page-disclaimer .hazard-stripes-subtle {
+    background-image: repeating-linear-gradient(45deg, rgba(255, 215, 0, 0.1), rgba(255, 215, 0, 0.1) 10px, transparent 10px, transparent 20px);
+}
+
+/* --- privacy_policy.blade.php (page-privacy, KINETIC FORGE design) ---- */
+body.page-privacy {
+    background-image:
+        linear-gradient(rgba(18, 20, 20, 0.95), rgba(18, 20, 20, 0.95)),
+        repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(77, 71, 50, 0.05) 10px, rgba(77, 71, 50, 0.05) 20px);
+}
+
+.page-privacy .hazard-stripe-top {
+    background: repeating-linear-gradient(45deg, #ffe16d, #ffe16d 10px, #121414 10px, #121414 20px);
+    height: 4px;
+    width: 100%;
+}
+
+/* --- about_us.blade.php (page-about, KINETIC FORGE design) ------------ */
+body.page-about {
+    background-image:
+        linear-gradient(rgba(18, 20, 20, 0.95), rgba(18, 20, 20, 0.95)),
+        repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(77, 71, 50, 0.05) 10px, rgba(77, 71, 50, 0.05) 20px);
+}
+
+.page-about .hazard-stripe-top {
+    background: repeating-linear-gradient(-45deg, #ffe16d, #ffe16d 10px, #121414 10px, #121414 20px);
+    height: 4px;
+    width: 100%;
+}
+
+.page-about .client-logo {
+    filter: grayscale(1) brightness(1.6);
+    opacity: 0.65;
+    transition: opacity 0.3s ease, filter 0.3s ease;
+}
+
+.page-about .client-logo:hover {
+    filter: grayscale(0) brightness(1);
+    opacity: 1;
+}
+
+/* --- content_page.blade.php (page-content, KINETIC FORGE design) ------ */
+body.page-content {
+    background-image:
+        linear-gradient(rgba(18, 20, 20, 0.95), rgba(18, 20, 20, 0.95)),
+        repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(77, 71, 50, 0.05) 10px, rgba(77, 71, 50, 0.05) 20px);
+}
+
+.page-content .hazard-stripe-top {
+    background: repeating-linear-gradient(45deg, #ffe16d, #ffe16d 10px, #121414 10px, #121414 20px);
+    height: 4px;
+    width: 100%;
+}
+
+/* --- terms-alt.html (page-terms-alt, BLUCHEM design) ------------------ */
+body.page-terms-alt {
+    background-color: #131313;
+    color: #e5e2e1;
+}
+
+/* --- shared scrollbar treatment for the dark pages -------------------- */
+.page-contact ::-webkit-scrollbar,
+.page-terms ::-webkit-scrollbar,
+.page-disclaimer ::-webkit-scrollbar,
+.page-privacy ::-webkit-scrollbar,
+.page-about ::-webkit-scrollbar,
+.page-content ::-webkit-scrollbar,
+.page-terms-alt ::-webkit-scrollbar { width: 10px; }
+
+.page-contact ::-webkit-scrollbar-track { background: #121212; }
+.page-terms ::-webkit-scrollbar-track,
+.page-disclaimer ::-webkit-scrollbar-track,
+.page-privacy ::-webkit-scrollbar-track,
+.page-about ::-webkit-scrollbar-track,
+.page-content ::-webkit-scrollbar-track { background: #1b1c1c; border-left: 1px solid #4d4732; }
+.page-terms-alt ::-webkit-scrollbar-track { background: #131313; }
+
+.page-contact ::-webkit-scrollbar-thumb { background: #333535; }
+.page-terms ::-webkit-scrollbar-thumb,
+.page-disclaimer ::-webkit-scrollbar-thumb,
+.page-privacy ::-webkit-scrollbar-thumb,
+.page-about ::-webkit-scrollbar-thumb,
+.page-content ::-webkit-scrollbar-thumb { background: #474746; border: 1px solid #4d4732; }
+.page-terms-alt ::-webkit-scrollbar-thumb { background: #353534; }
+
+.page-contact ::-webkit-scrollbar-thumb:hover,
+.page-terms-alt ::-webkit-scrollbar-thumb:hover { background: #ffd700; }
+.page-terms ::-webkit-scrollbar-thumb:hover,
+.page-disclaimer ::-webkit-scrollbar-thumb:hover,
+.page-privacy ::-webkit-scrollbar-thumb:hover,
+.page-about ::-webkit-scrollbar-thumb:hover,
+.page-content ::-webkit-scrollbar-thumb:hover { background: #ffe16d; }
+
+/* ---------------------------------------------------------------
+   7. Scroll reveal + late overrides
+   --------------------------------------------------------------- */
+.reveal-on-scroll {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-on-scroll.active {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.8s ease-out;
+}
+
+.reveal.active {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal-on-scroll,
+    .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+}
+
+/* The shared chrome always uses outlined icons, even on pages whose own
+   stylesheet fills them. Kept last so it wins on equal specificity. */
+.site-header .material-symbols-outlined,
+.site-footer .material-symbols-outlined {
+    font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+}
